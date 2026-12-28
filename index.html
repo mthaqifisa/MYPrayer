@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MYPrayer: prayer times and qiblat for Garmin watches</title>
+<meta name="description" content="A watch face that always shows your next prayer, and an app with a live qiblat compass. Official JAKIM times in Malaysia, calculated times elsewhere. Free.">
+<link rel="canonical" href="https://mthaqifisa.github.io/MYPrayer/">
+<meta name="theme-color" content="#0b0b0a">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MYPrayer">
+<meta property="og:title" content="MYPrayer: prayer times and qiblat for Garmin watches">
+<meta property="og:description" content="A watch face that always shows your next prayer, and an app with a live qiblat compass. Free.">
+<meta property="og:url" content="https://mthaqifisa.github.io/MYPrayer/">
+<meta property="og:image" content="https://mthaqifisa.github.io/MYPrayer/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The MYPrayer watch face beside the words: The next prayer, always on your wrist.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/michroma.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a href="./" aria-label="MYPrayer home"><img src="assets/icon.png" alt="" width="36" height="36"></a>
+  <nav aria-label="Site"><a href="#day">Times</a><a href="#qiblat">Qiblat</a><a href="#yours">Try it</a><a href="#privacy">Privacy</a></nav>
+</header>
+
+<main id="main">
+  <section class="opening">
+    <div class="wrap">
+      <div>
+        <h1>The next prayer, always on your wrist.</h1>
+        <p class="lead">A watch face that shows it at a glance, and an app that points you to the qiblat. Free, for Garmin watches.</p>
+        <div class="actions" id="get">
+          <span class="pill solid">Coming soon to the Connect IQ Store</span>
+          <button type="button" class="pill clear" id="tour-start">Sit back, we'll take you through</button>
+        </div>
+        <p class="note">This dial is live. It shows the time in Kuala Lumpur right now.</p>
+      </div>
+      <div class="watch"><canvas id="hero" role="img" aria-label="The MYPrayer watch face showing the current time and next prayer in Kuala Lumpur"></canvas></div>
+    </div>
+  </section>
+
+  <section class="day" id="day" aria-labelledby="day-title">
+    <div class="sky" id="sky">
+      <h2 id="day-title">One day, five prayers.</h2>
+      <div class="hold"><div class="watch"><canvas id="scrub" role="img" aria-label="The watch face moving through a day in Kuala Lumpur"></canvas></div></div>
+      <div>
+        <p class="now" id="now"></p>
+        <ul class="five" id="five"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="qiblat" aria-labelledby="q-title">
+    <div class="wrap two">
+      <div class="watch"><canvas id="compass" role="img" aria-label="The qiblat compass"></canvas></div>
+      <div>
+        <h2 id="q-title">Turn until it's green.</h2>
+        <p class="lead">The arrow follows your wrist. When you face the qiblat it turns green and the watch taps you. Drag the compass to try it.</p>
+        <label class="note" for="turn">Turn the watch</label>
+        <input type="range" id="turn" min="0" max="359" value="350">
+        <div class="chips" id="places" role="group" aria-label="Where you are"></div>
+        <p class="note" style="margin-top:20px">Metal and magnets affect any watch compass. Calibrate yours and check it against a known qiblat first.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="yours" aria-labelledby="y-title">
+    <div class="wrap two">
+      <div>
+        <h2 id="y-title">Put your name on it.</h2>
+        <p class="lead">Three lines of your own words, and a fourth hand for the city you miss. Go on, type something.</p>
+        <label class="field">First line<input id="t0" maxlength="18" value="MYPRAYER" autocomplete="off"></label>
+        <label class="field">Second line<input id="t1" maxlength="18" value="GMT" autocomplete="off"></label>
+        <label class="field">Third line<input id="t2" maxlength="18" value="Bismillah" autocomplete="off"></label>
+        <fieldset class="inks" id="inks"><legend>Third line colour</legend></fieldset>
+        <label class="field">Orange hand shows<select id="city"></select></label>
+        <div class="chips"><button type="button" id="sweep" aria-pressed="false">Sweeping seconds</button><button type="button" id="quiet" aria-pressed="false">Wrist down</button></div>
+      </div>
+      <div class="watch"><canvas id="mine" role="img" aria-label="The watch face with your own text"></canvas></div>
+    </div>
+  </section>
+
+  <section class="band" id="app" aria-labelledby="a-title">
+    <div class="wrap">
+      <h2 id="a-title">The app fills in the rest.</h2>
+      <div class="shots">
+        <article><div class="watch"><img src="assets/app-widget.png" alt="Widget: Subuh 06:05, 7 hours 28 minutes to go, 18 Rejab 1448, Kuala Lumpur" width="454" height="454" loading="lazy"></div><h3>A quick look</h3><p>The next prayer, the countdown and the Hijri date, in your glance list.</p></article>
+        <article><div class="watch"><img src="assets/app-times.png" alt="App: the six times for the day in Kuala Lumpur, with Subuh highlighted" width="454" height="454" loading="lazy"></div><h3>The whole day</h3><p>Every time for where you are. Move any prayer by up to 15 minutes to match your mosque.</p></article>
+        <article><div class="watch"><img src="assets/app-qiblat.png" alt="App: compass with the qiblat at 292.5 degrees" width="454" height="454" loading="lazy"></div><h3>The direction</h3><p>Hold the lower part of the watch face and the compass opens.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" aria-labelledby="w-title">
+    <div class="wrap two" style="align-items:start">
+      <div>
+        <h2 id="w-title">At home and away.</h2>
+        <ul class="plain">
+          <li><strong>Malaysia:</strong> official JAKIM times for your zone, with JAKIM's Hijri date. Downloaded once a month, so they work offline.</li>
+          <li><strong>14 more countries:</strong> the usual method there, chosen for you. From MUIS in Singapore to Umm al-Qura in Saudi Arabia.</li>
+          <li><strong>Everywhere else:</strong> worked out on the watch from the sun, your position and your altitude.</li>
+          <li><strong>Your choice:</strong> 12 methods, Shafi or Hanafi Asar.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>What do I need?</h2>
+        <ul class="plain">
+          <li><strong>A supported watch:</strong> fēnix 9 or 9 Pro (47 mm), fēnix 8 AMOLED (47 or 51 mm), fēnix 8 Pro, or the matching tactix 8 and quatix 8 models.</li>
+          <li><strong>Your phone nearby, once a month:</strong> for the JAKIM download, and to look up a new city.</li>
+          <li><strong>One or both:</strong> the watch face and the app each work alone.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="privacy" aria-labelledby="p-title">
+    <div class="wrap">
+      <h2 id="p-title">Your prayers are your own.</h2>
+      <p class="lead" style="margin-top:18px">No account, no ads, no tracking. The developer never sees where you are.</p>
+      <dl class="facts">
+        <div><dt>Location</dt><dd>Sent only to look up your prayer zone or city, to waktusolat.app or BigDataCloud.</dd></div>
+        <div><dt>Compass and altitude</dt><dd>Used on the watch. Never sent.</dd></div>
+        <div><dt>Prayer times and settings</dt><dd>Kept on your watch.</dd></div>
+        <div><dt>GPS</dt><dd>The watch face never switches it on. It uses the last position your watch knows.</dd></div>
+      </dl>
+      <p><a href="privacy/">Read the privacy policy</a></p>
+    </div>
+  </section>
+
+  <section class="band alt" aria-labelledby="f-title">
+    <div class="wrap">
+      <h2 id="f-title">Questions</h2>
+      <div class="faq">
+        <details><summary>Is it free?</summary><p>Yes. The app and the watch face are both free, with no ads and nothing to buy inside.</p></details>
+        <details><summary>Why is my mosque a few minutes different?</summary><p>Mosques may round differently or follow another authority. Pick the method they use in the settings, or adjust each prayer. When in doubt, follow your mosque.</p></details>
+        <details><summary>Does it work without my phone?</summary><p>Yes. The month's JAKIM times stay on the watch. If there is nothing stored for where you are, the watch works the times out itself.</p></details>
+        <details><summary>When does the Hijri date change?</summary><p>At midnight, following JAKIM's calendar. It shows in Malaysia only.</p></details>
+        <details><summary>Will it come to other watches?</summary><p>It is made for 454 x 454 AMOLED screens for now. <a href="support/">Tell us which watch you have</a>.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band closing">
+    <div class="wrap"><h2>Know when. Know where.</h2><p id="closing-line">MYPrayer and MYPrayer Face are coming soon to the Connect IQ Store.</p><a class="pill solid" href="#yours">Try the watch face again</a></div>
+  </section>
+</main>
+
+<button type="button" class="pill clear tour" id="tour">Scroll for me</button>
+<footer><div class="wrap">
+  <p>Made in Malaysia by Thaqif Isa. The dials on this page use calculated times for Kuala Lumpur; the app uses JAKIM's own. An independent project, not affiliated with or endorsed by Garmin, JAKIM or waktusolat.app. Garmin, fēnix, tactix, quatix and Connect IQ are trademarks of Garmin Ltd. or its subsidiaries.</p>
+  <nav aria-label="Footer"><a href="privacy/">Privacy</a><a href="support/">Support</a></nav>
+</div></footer>
+<script src="assets/face.js"></script>
+<script src="assets/home.js"></script>
+</body>
+</html>
