@@ -86,6 +86,14 @@
   $('sweep').onclick = e => { sweep = !sweep; e.currentTarget.setAttribute('aria-pressed', sweep); };
   $('quiet').onclick = e => { quiet = !quiet; e.currentTarget.setAttribute('aria-pressed', quiet); drawMine(); };
 
+  // The film loads from YouTube only when asked
+  $('play').onclick = e => {
+    const box = document.createElement('div'), f = document.createElement('iframe'); box.className = 'player';
+    f.src = `https://www.youtube-nocookie.com/embed/${e.currentTarget.dataset.video}?autoplay=1&rel=0`;
+    f.title = 'The MYPrayer film'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    box.append(f); e.currentTarget.replaceWith(box); f.focus();
+  };
+
   // Sit back: scrolls the page slowly until the visitor takes over
   let touring = false, last = 0, pos = 0;
   const stop = () => { touring = false; $('tour').textContent = 'Scroll for me'; };
