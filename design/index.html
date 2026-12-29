@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0b0b0a">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="stylesheet" href="../assets/site.css?v=3">
-<link rel="stylesheet" href="../assets/design.css?v=3">
+<link rel="stylesheet" href="../assets/design.css?v=4">
 </head>
 <body>
 <header class="bar"><a href="../" aria-label="MYPrayer home"><img src="../assets/icon.png" alt="" width="36" height="36"></a><nav aria-label="Site"><a href="../">Home</a><a href="../support/">Support</a></nav></header>
@@ -36,6 +36,19 @@
       <button type="button" id="reset-all">Reset everything</button>
     </div>
 
+    <details id="sample">
+      <summary>Make it look like your watch</summary>
+      <p>Only for this preview. The code carries sizes and positions, not these words. Your watch fills in the real ones, and lines 1 to 3 come from its settings.</p>
+      <label class="field">Line 1<input id="t0" maxlength="18" value="MYPRAYER" autocomplete="off"></label>
+      <label class="field">Line 2<input id="t1" maxlength="18" value="GMT" autocomplete="off"></label>
+      <label class="field">Line 3<input id="t2" maxlength="18" value="" autocomplete="off"></label>
+      <div class="pair"><label class="field">Date<select id="date"></select></label><label class="field">Month<select id="month"></select></label></div>
+      <div class="pair"><label class="field">Hijri date<select id="hijri-date"></select></label><label class="field">Hijri month<select id="hijri-month"></select></label></div>
+      <label class="field">City or district<input id="town" maxlength="24" value="Kuala Lumpur" autocomplete="off"></label>
+      <label class="field">Next prayer<select id="prayer"></select></label>
+      <label class="field">Battery: <output id="charge"></output><input type="range" id="battery" min="0" max="100" value="68"></label>
+    </details>
+
     <section class="send" aria-labelledby="send-title">
       <h2 id="send-title">Send it to your watch</h2>
       <div class="code"><input id="code" readonly aria-label="Your layout code"><button type="button" class="pill solid" id="copy">Copy code</button></div>
@@ -49,14 +62,6 @@
     </section>
 
     <details>
-      <summary>Try your own words</summary>
-      <p>These are only for the preview. Type the same words in the watch face settings.</p>
-      <label class="field">Line 1<input id="t0" maxlength="18" value="MYPRAYER" autocomplete="off"></label>
-      <label class="field">Line 2<input id="t1" maxlength="18" value="GMT" autocomplete="off"></label>
-      <label class="field">Line 3<input id="t2" maxlength="18" value="" autocomplete="off"></label>
-      <label class="field">Hijri date<select id="hijri"><option>18 Rejab</option><option>29 Rab. Akhir</option><option>29 Jmd. Akhir</option><option>29 Zulkaedah</option></select></label>
-    </details>
-    <details>
       <summary>Continue from a code</summary>
       <form id="load"><label class="field">Layout code<input id="old" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"></label><button class="pill clear">Load it</button><p class="note" id="load-said" role="status"></p></form>
     </details>
@@ -64,6 +69,6 @@
   </div>
 </main>
 <script src="../assets/face.js?v=3"></script>
-<script src="../assets/design.js?v=3"></script>
+<script src="../assets/design.js?v=4"></script>
 </body>
 </html>

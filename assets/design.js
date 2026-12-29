@@ -78,13 +78,32 @@
   }
 
   // ---- drawing: 10:10 on an ordinary day in Kuala Lumpur
-  const now = { minutes: 610, sec: null, gmt: 10, day: 'MON', date: '28', month: 'DECEMBER', battery: 68, text: ['', '', ''], lines: [] };
-  const LINES = ['3.1412° N, 101.6865° E', 'Kuala Lumpur 10:10H', 'Zohor 13:17H', 'Qibla 292.5°'];
+  // What the visitor chose to see. Names are the watch's own (PrayerData.mc); one language covers prayers and Hijri months.
+  const now = { minutes: 610, sec: null, gmt: 10, text: ['', '', ''], lines: [] };
+  const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const PRAYERS = [['Subuh', 'Zohor', 'Asar', 'Maghrib', 'Isyak'], ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']], TIMES = ['06:05', '13:17', '16:41', '19:15', '20:30'];
+  const HIJRI_MONTHS = [['Muharam', 'Safar', 'Rab. Awal', 'Rab. Akhir', 'Jmd. Awal', 'Jmd. Akhir', 'Rejab', 'Syaaban', 'Ramadan', 'Syawal', 'Zulkaedah', 'Zulhijah'], ['Muharram', 'Safar', 'Rabi I', 'Rabi II', 'Jumada I', 'Jumada II', 'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhul Qadah', 'Dhul Hijjah']];
+  const today = new Date(), year = today.getFullYear(), upTo = n => Array.from({ length: n }, (_, i) => i + 1);
+  // Fills a dropdown and keeps the choice, or the nearest one left
+  const fill = (id, names, first, pick) => { const s = $(id), v = pick ?? +s.value; s.replaceChildren(...names.map((n, i) => new Option(n, i + first))); s.value = Math.min(v, names.length - 1 + first); };
+  PRAYERS.forEach((names, l) => { const g = document.createElement('optgroup'); g.label = ['Malay names', 'English names'][l]; g.append(...names.map((n, i) => new Option(n, l * 5 + i))); $('prayer').append(g); });
+  $('prayer').value = 1;
+  fill('month', MONTHS, 0, today.getMonth()); fill('date', upTo(31), 1, today.getDate()); fill('hijri-date', upTo(30), 1, 18); fill('hijri-month', HIJRI_MONTHS[0], 0, 6);
+  let LINES, hijri, left;
+  function sample() {
+    const m = +$('month').value, days = new Date(year, m + 1, 0).getDate(), p = +$('prayer').value, language = p < 5 ? 0 : 1, charge = +$('battery').value;
+    if ($('date').length !== days) fill('date', upTo(days), 1);
+    if ($('hijri-month').options[0].text !== HIJRI_MONTHS[language][0]) fill('hijri-month', HIJRI_MONTHS[language], 0);
+    const d = +$('date').value, n = Math.round(charge / 10);
+    Object.assign(now, { day: WEEKDAYS[new Date(year, m, d).getDay()], date: String(d), month: MONTHS[m].toUpperCase(), battery: charge });
+    hijri = `${$('hijri-date').value} ${HIJRI_MONTHS[language][$('hijri-month').value]}`; left = n + (n === 1 ? ' Day' : ' Days'); $('charge').textContent = charge + '%';
+    LINES = ['3.1412° N, 101.6865° E', `${$('town').value.trim()} 10:10H`.trim(), `${PRAYERS[language][p % 5]} ${TIMES[p % 5]}H`, 'Qibla 292.5°'];
+  }
   function lit(c) {
     custom(c, 0, '#eedcbe'); custom(c, 1, '#c1b195'); custom(c, 2, '#e28528');
     const small = i => fontName('small', i), half = i => metrics[small(i)].height / 2;
-    write(c, 3, small(3), $('hijri').value, (layout.centre & HIJRI ? 351.5 : 313) + layout.x[3], 271 + layout.y[3] - half(3), layout.centre & HIJRI ? .5 : 0, '#d6c8ac');
-    write(c, 4, small(4), '7 Days', (layout.centre & DAYS ? 227 - MIDDLE : 98) + layout.x[4], 226 + layout.y[4] - half(4), layout.centre & DAYS ? .5 : 0, '#d6c8ac');
+    write(c, 3, small(3), hijri, (layout.centre & HIJRI ? 351.5 : 313) + layout.x[3], 271 + layout.y[3] - half(3), layout.centre & HIJRI ? .5 : 0, '#d6c8ac');
+    write(c, 4, small(4), left, (layout.centre & DAYS ? 227 - MIDDLE : 98) + layout.x[4], 226 + layout.y[4] - half(4), layout.centre & DAYS ? .5 : 0, '#d6c8ac');
     block(c, LINES, 360, 18, '#dee0e1');
   }
   function dim(c) {
@@ -108,12 +127,13 @@
   const signed = v => (v > 0 ? '+' : '') + v;
   const away = (v, minus, plus) => v ? `${Math.abs(v)} ${v < 0 ? minus : plus}` : '';
   function show() {
+    sample();
     [...$('items').children].forEach((b, i) => b.setAttribute('aria-pressed', i === item));
     $('size').textContent = layout.size[item] ? `${signed(layout.size[item])} px` : 'Original';
     $('place').textContent = [away(layout.x[item], 'left', 'right'), away(layout.y[item], 'up', 'down')].filter(Boolean).join(', ') || 'Original';
     $('smaller').disabled = layout.size[item] <= -2; $('bigger').disabled = layout.size[item] >= 4;
     $('centre').setAttribute('aria-pressed', !!(layout.centre & SECTIONS[item])); $('centre').textContent = item < 3 ? 'Auto-centre lines 1 to 3' : 'Auto-centre'; $('quiet').setAttribute('aria-pressed', quiet);
-    $('hidden').textContent = quiet && ![0, 1, 5].includes(item) ? `${ITEMS[item]} doesn't show when your wrist is down.` : item < 3 && !lines()[item] ? 'This line is empty. Type some words under "Try your own words".' : '';
+    $('hidden').textContent = quiet && ![0, 1, 5].includes(item) ? `${ITEMS[item]} doesn't show when your wrist is down.` : item < 3 && !lines()[item] ? 'This line is empty. Type some words under "Make it look like your watch".' : '';
     const code = encode(layout); $('code').value = code; $('copy').textContent = 'Copy code';
     history.replaceState(null, '', code === encode(fresh()) ? location.pathname : '#' + code);
     draw();
@@ -140,7 +160,7 @@
   $('quiet').onclick = () => { quiet = !quiet; show(); };
   $('reset-one').onclick = () => { layout.centre &= ~SECTIONS[item]; layout.size[item] = layout.x[item] = layout.y[item] = 0; show(); };
   $('reset-all').onclick = () => { layout = fresh(); show(); };
-  ['t0', 't1', 't2', 'hijri'].forEach(id => { $(id).oninput = show; });
+  ['t0', 't1', 't2', 'date', 'month', 'hijri-date', 'hijri-month', 'town', 'prayer', 'battery'].forEach(id => { $(id).oninput = show; });
 
   // Drag the wording on the dial itself
   let grab = null; const dial = $('dial');
