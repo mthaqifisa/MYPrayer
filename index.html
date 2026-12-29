@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="The MYPrayer watch face beside the words: The next prayer, always on your wrist.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/michroma.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -96,6 +96,41 @@
     </div>
   </section>
 
+  <section class="band" id="layout" aria-labelledby="l-title">
+    <div class="wrap">
+      <h2 id="l-title">Move the words around.</h2>
+      <p class="lead">Design your dial on this website, then send it to your watch with one short code.</p>
+      <div class="scene" id="scene" role="img" aria-label="Animation: words are dragged and enlarged on the design page, the code is copied and pasted into the phone settings, and the watch changes to match.">
+        <div class="phone" id="phone" aria-hidden="true">
+          <div class="pages">
+            <div class="page">
+              <b>Design your layout</b>
+              <div class="watch"><canvas id="mini" data-sharp="2"></canvas></div>
+              <div class="line"><span>Size</span><span><i>A&minus;</i> <i id="bigger-key">A+</i></span></div>
+              <code id="mini-code"></code>
+              <span class="key" id="copy-key">Copy code</span>
+            </div>
+            <div class="page">
+              <div class="line top"><span></span><b>Settings</b><i id="save-key">Save</i></div>
+              <p>GMT hand time zone<small>Kuala Lumpur</small></p>
+              <p>Second hand<small>Tick</small></p>
+              <p class="part">ADVANCED: LAYOUT CODE<small>Move and resize the words</small></p>
+              <p>2. Paste your code here, then save<small id="paste-key"></small></p>
+            </div>
+          </div>
+          <span class="finger" id="finger"></span>
+        </div>
+        <div class="watch"><canvas id="synced"></canvas></div>
+      </div>
+      <ol class="steps" id="steps">
+        <li><button type="button"><strong>Design</strong>Drag the words and change their size.</button></li>
+        <li><button type="button"><strong>Copy</strong>One short code holds your whole layout.</button></li>
+        <li><button type="button"><strong>Paste</strong>Put it in the settings on your phone and save. Your watch follows at the next sync.</button></li>
+      </ol>
+      <div class="actions"><a class="pill solid" href="design/">Design your watch face</a><button type="button" class="pill clear" id="steps-play">Pause</button></div>
+    </div>
+  </section>
+
   <section class="band" id="app" aria-labelledby="a-title">
     <div class="wrap">
       <h2 id="a-title">The app fills in the rest.</h2>
@@ -166,7 +201,8 @@
   <p>Made in Malaysia by Thaqif Isa. The dials on this page use calculated times for Kuala Lumpur; the app uses JAKIM's own. An independent project, not affiliated with or endorsed by Garmin, JAKIM or waktusolat.app. Garmin, fēnix, tactix, quatix and Connect IQ are trademarks of Garmin Ltd. or its subsidiaries.</p>
   <nav aria-label="Footer"><a href="privacy/">Privacy</a><a href="support/">Support</a></nav>
 </div></footer>
-<script src="assets/face.js"></script>
-<script src="assets/home.js"></script>
+<script src="assets/face.js?v=3"></script>
+<script src="assets/home.js?v=3"></script>
+<script src="assets/steps.js?v=3"></script>
 </body>
 </html>
