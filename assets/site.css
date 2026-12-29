@@ -80,3 +80,4 @@ footer{padding:44px 0 90px;font-size:15px;color:var(--soft)}footer .wrap{display
   .bar nav a{padding:10px 7px;font-size:14px}.sky .watch{width:min(88vw,calc(100svh - 400px))}
 }
 @media(prefers-reduced-motion:reduce){.tour,#tour-start{display:none}}
+@media(max-width:350px){.bar{gap:0}.bar nav a{padding:10px 5px;font-size:13px}}
