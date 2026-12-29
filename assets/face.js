@@ -35,7 +35,7 @@ const hhmm = m => { m = (Math.floor(m) + 1440) % 1440; return two(Math.floor(m /
 
 // Sizes a canvas for the screen and gives a context in watch pixels (454 x 454)
 function face(canvas) {
-  const w = Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 2.5)) || 454;
+  const w = Math.round(canvas.clientWidth * Math.min(Math.max(devicePixelRatio || 1, +canvas.dataset.sharp || 1), 2.5)) || 454;
   if (canvas.width !== w) canvas.width = canvas.height = w;
   const c = canvas.getContext('2d');
   c.setTransform(w / 454, 0, 0, w / 454, 0, 0);
@@ -113,17 +113,19 @@ function drawFace(canvas, t) {
     tick(c, 252 + p * .36, p % 50 ? 170 : 164, p % 50 ? 176 : 178, p % 50 ? 1 : 2.4);
   }
   [0, 50, 100].forEach(p => { const a = rad(162 + p * .36); words(c, p + '%', 227 + 250 * S * Math.cos(a), 227 + 250 * S * Math.sin(a), '400 12.6px RobotoFace', '#d6c8ac', 'left'); });
-  words(c, Math.round(t.battery / 10) + ' Days', 98, 227, '400 12.6px RobotoFace', '#d6c8ac', 'left');
+  if (!t.wording) words(c, Math.round(t.battery / 10) + ' Days', 98, 227, '400 12.6px RobotoFace', '#d6c8ac', 'left');
   // date
   c.fillStyle = '#0a0a0a'; c.strokeStyle = '#3e3e3e'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(306, 212, 91, 31, 4.5); c.fill(); c.stroke();
   c.fillStyle = '#323232'; c.fillRect(363, 213, 1, 29);
   words(c, t.day, 313, 228.5, '500 22.2px Barlow', LUME, 'left', 'middle', '.5px');
   words(c, t.date, 380, 228.5, '500 22.2px Barlow', LUME, 'center', 'middle', '.5px');
   words(c, t.month, 313, 255.5, '500 15.6px Barlow', '#d6c8ac', 'left');
+  if (t.wording) t.wording(c); else {      // the design page draws the wording itself
   fit(c, t.text[0], 101, 19.7, 480, '#eedcbe', 1.2, .9);
   fit(c, t.text[1], 120, 15.2, 560, '#c1b195', 1, .6);
   fit(c, t.text[2], 138, 13.8, 400, t.colour, 1, .5);
   t.lines.forEach((l, i) => words(c, l, 227, 334 + i * 18, '400 13.4px Mono', '#dee0e1'));
+  }
   // hands
   const G = t.gmt * 15;
   shape(c, G, [[0, -6], [0, 6], [196, 6], [196, -6]], STEEL, .7);
@@ -148,9 +150,11 @@ function drawQuiet(canvas, t) {
   for (let h = 1; h <= 12; h++) ringText(c, String(h), 332.5 * S, h * 30, 18.5 * S, 0, 3);
   c.fillStyle = c.strokeStyle = '#5c5445';
   for (let m = 1; m <= 60; m++) if (m % 5) tick(c, m * 6, 289 * S, 305 * S, 1.2); else ringText(c, two(m), 298 * S, m * 6, 12.5 * S, 0, 1);
+  if (t.wording) t.wording(c); else {
   fit(c, t.text[0], 101, 19.7, 480, '#776e5f', 1.2, .9); fit(c, t.text[1], 120, 15.2, 560, '#5b5446', 1, .6);
   words(c, t.lines[1], 227, 347, '400 13.4px Mono', '#787878'); words(c, t.lines[2], 227, 366, '400 13.4px Mono', '#787878');
   words(c, t.day + ' ' + t.date, 386, 228, '500 15.6px Barlow', '#9b8c73', 'right');
+  }
   c.strokeStyle = '#94866b'; c.lineWidth = 2; c.lineJoin = 'round';
   [[t.minutes / 2, 208], [(t.minutes % 60) * 6, 297]].forEach(([a, tip]) => {
     const s = Math.sin(rad(a)) * S, k = Math.cos(rad(a)) * S; c.beginPath();
