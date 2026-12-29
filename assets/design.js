@@ -82,13 +82,15 @@
   const now = { minutes: 610, sec: null, gmt: 10, text: ['', '', ''], lines: [] };
   const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const PRAYERS = [['Subuh', 'Zohor', 'Asar', 'Maghrib', 'Isyak'], ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']], TIMES = ['06:05', '13:17', '16:41', '19:15', '20:30'];
-  const HIJRI_MONTHS = [['Muharam', 'Safar', 'Rab. Awal', 'Rab. Akhir', 'Jmd. Awal', 'Jmd. Akhir', 'Rejab', 'Syaaban', 'Ramadan', 'Syawal', 'Zulkaedah', 'Zulhijah'], ['Muharram', 'Safar', 'Rabi I', 'Rabi II', 'Jumada I', 'Jumada II', 'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhul Qadah', 'Dhul Hijjah']];
+  const HIJRI_MONTHS = [Hijri.names, ['Muharram', 'Safar', 'Rabi I', 'Rabi II', 'Jumada I', 'Jumada II', 'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhul Qadah', 'Dhul Hijjah']];
   const today = new Date(), year = today.getFullYear(), upTo = n => Array.from({ length: n }, (_, i) => i + 1);
   // Fills a dropdown and keeps the choice, or the nearest one left
   const fill = (id, names, first, pick) => { const s = $(id), v = pick ?? +s.value; s.replaceChildren(...names.map((n, i) => new Option(n, i + first))); s.value = Math.min(v, names.length - 1 + first); };
   PRAYERS.forEach((names, l) => { const g = document.createElement('optgroup'); g.label = ['Malay names', 'English names'][l]; g.append(...names.map((n, i) => new Option(n, l * 5 + i))); $('prayer').append(g); });
   $('prayer').value = 1;
-  fill('month', MONTHS, 0, today.getMonth()); fill('date', upTo(31), 1, today.getDate()); fill('hijri-date', upTo(30), 1, 18); fill('hijri-month', HIJRI_MONTHS[0], 0, 6);
+  fill('month', MONTHS, 0, today.getMonth()); fill('date', upTo(31), 1, today.getDate()); 
+  const [hijriDay, hijriMonth] = Hijri.on(year, today.getMonth() + 1, today.getDate()) || [18, 6];
+  fill('hijri-date', upTo(30), 1, hijriDay); fill('hijri-month', HIJRI_MONTHS[0], 0, hijriMonth);
   let LINES, hijri, left;
   function sample() {
     const m = +$('month').value, days = new Date(year, m + 1, 0).getDate(), p = +$('prayer').value, language = p < 5 ? 0 : 1, charge = +$('battery').value;

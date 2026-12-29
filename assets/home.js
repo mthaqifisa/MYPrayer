@@ -16,7 +16,7 @@
   const today = n => { const k = `${n.y}-${n.m}-${n.d}`; if (k !== timesFor) { timesFor = k; times = Prayer.times(n, ...KL, 8); } return times; };
   const state = (n, min, sec, more) => {
     const p = Prayer.next(today(n), Math.floor(min));
-    return Object.assign({ minutes: min, sec, gmt: Math.floor(min / 60), day: DAYS[n.w], date: String(n.d), month: MONTHS[n.m - 1], battery: 68, text: ['MYPRAYER', 'GMT', ''], colour: inks.Red,
+    return Object.assign({ minutes: min, sec, gmt: Math.floor(min / 60), day: DAYS[n.w], date: String(n.d), month: MONTHS[n.m - 1], hijri: Hijri.text(n.y, n.m, n.d), battery: 68, text: ['MYPRAYER', 'GMT', ''], colour: inks.Red,
       lines: ['3.1412° N, 101.6865° E', `Kuala Lumpur ${hhmm(min)}H`, `${Prayer.names[p[0]]} ${hhmm(p[1])}H`, 'Qibla 292.5°'] }, more);
   };
 

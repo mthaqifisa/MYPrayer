@@ -30,6 +30,17 @@ const Prayer = {
     return (deg(Math.atan2(Math.sin(d), Math.cos(rad(lat)) * Math.tan(rad(21.422487)) - Math.sin(rad(lat)) * Math.cos(d))) + 360) % 360;
   }
 };
+// Hijri dates from JAKIM's published calendar: the day each month starts, from 1 Rejab 1448. Add a year when JAKIM publishes it.
+const Hijri = {
+  names: ['Muharam', 'Safar', 'Rab. Awal', 'Rab. Akhir', 'Jmd. Awal', 'Jmd. Akhir', 'Rejab', 'Syaaban', 'Ramadan', 'Syawal', 'Zulkaedah', 'Zulhijah'],
+  starts: ['2026-12-11', '2027-01-10', '2027-02-08', '2027-03-10', '2027-04-09', '2027-05-08', '2027-06-06', '2027-07-06', '2027-08-04', '2027-09-02', '2027-10-02', '2027-10-31', '2027-11-30', '2027-12-29'].map(s => Date.parse(s) / 864e5),
+  // [day, month from 0], or null outside the calendar above
+  on(y, m, d) {
+    const n = Date.UTC(y, m - 1, d) / 864e5, i = this.starts.findLastIndex(s => s <= n), day = n - this.starts[i] + 1;
+    return i < 0 || day > 30 ? null : [day, (6 + i) % 12];
+  },
+  text(y, m, d) { const h = this.on(y, m, d); return h ? `${h[0]} ${this.names[h[1]]}` : ''; }
+};
 const two = n => String(n).padStart(2, '0');
 const hhmm = m => { m = (Math.floor(m) + 1440) % 1440; return two(Math.floor(m / 60)) + ':' + two(m % 60); };
 
@@ -88,7 +99,7 @@ function fit(c, text, y, size, weight, colour, wide, gap) {
   c.restore();
 }
 
-// t: {minutes, sec, gmt (hour on the 24-hour ring), day, date, month, lines[4], text[3], colour, battery}
+// t: {minutes, sec, gmt (hour on the 24-hour ring), day, date, month, hijri, lines[4], text[3], colour, battery}
 function drawFace(canvas, t) {
   const c = face(canvas), hour = (t.minutes / 720) * 360, minute = (t.minutes % 60) * 6;
   c.save(); c.beginPath(); c.arc(227, 227, 227, 0, TAU); c.clip();
@@ -120,6 +131,7 @@ function drawFace(canvas, t) {
   words(c, t.day, 313, 228.5, '500 22.2px Barlow', LUME, 'left', 'middle', '.5px');
   words(c, t.date, 380, 228.5, '500 22.2px Barlow', LUME, 'center', 'middle', '.5px');
   words(c, t.month, 313, 255.5, '500 15.6px Barlow', '#d6c8ac', 'left');
+  if (!t.wording && t.hijri) words(c, t.hijri, 313, 272, '400 12.6px RobotoFace', '#d6c8ac', 'left');
   if (t.wording) t.wording(c); else {      // the design page draws the wording itself
   fit(c, t.text[0], 101, 19.7, 480, '#eedcbe', 1.2, .9);
   fit(c, t.text[1], 120, 15.2, 560, '#c1b195', 1, .6);
@@ -153,7 +165,7 @@ function drawQuiet(canvas, t) {
   if (t.wording) t.wording(c); else {
   fit(c, t.text[0], 101, 19.7, 480, '#776e5f', 1.2, .9); fit(c, t.text[1], 120, 15.2, 560, '#5b5446', 1, .6);
   words(c, t.lines[1], 227, 347, '400 13.4px Mono', '#787878'); words(c, t.lines[2], 227, 366, '400 13.4px Mono', '#787878');
-  words(c, t.day + ' ' + t.date, 386, 228, '500 15.6px Barlow', '#9b8c73', 'right');
+  words(c, t.day, 313, 228.5, '500 22.2px Barlow', '#9b8c73', 'left', 'middle', '.5px'); words(c, t.date, 380, 228.5, '500 22.2px Barlow', '#9b8c73', 'center', 'middle', '.5px');
   }
   c.strokeStyle = '#94866b'; c.lineWidth = 2; c.lineJoin = 'round';
   [[t.minutes / 2, 208], [(t.minutes % 60) * 6, 297]].forEach(([a, tip]) => {
