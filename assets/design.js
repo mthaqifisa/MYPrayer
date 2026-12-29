@@ -136,7 +136,7 @@
     $('smaller').disabled = layout.size[item] <= -2; $('bigger').disabled = layout.size[item] >= 4;
     $('centre').setAttribute('aria-pressed', !!(layout.centre & SECTIONS[item])); $('centre').textContent = item < 3 ? 'Auto-centre lines 1 to 3' : 'Auto-centre'; $('quiet').setAttribute('aria-pressed', quiet);
     $('hidden').textContent = quiet && ![0, 1, 5].includes(item) ? `${ITEMS[item]} doesn't show when your wrist is down.` : item < 3 && !lines()[item] ? 'This line is empty. Type some words under "Make it look like your watch".' : '';
-    const code = encode(layout); $('code').value = code; $('copy').textContent = 'Copy code';
+    const code = encode(layout); $('code').value = code; $('copy').textContent = 'Copy code'; $('copy-link').textContent = 'Copy link'; $('said').textContent = '';
     history.replaceState(null, '', code === encode(fresh()) ? location.pathname : '#' + code);
     draw();
   }
@@ -177,17 +177,23 @@
   dial.addEventListener('touchstart', e => { const t = e.touches[0]; if (hit(spot(t)) >= 0) e.preventDefault(); }, { passive: false });     // drag the words, or scroll the page from anywhere else
   dial.onkeydown = e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (k) { e.preventDefault(); move(...k); } };
 
-  $('copy').onclick = async () => {
-    try { await navigator.clipboard.writeText($('code').value); } catch { $('code').select(); if (!document.execCommand('copy')) return; }
-    $('copy').textContent = 'Copied'; $('said').textContent = 'Now paste it in the Connect IQ app.';
-  };
+  async function copy(button, text, said) {
+    try { await navigator.clipboard.writeText(text); } catch {
+      const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select();
+      const ok = document.execCommand('copy'); t.remove(); if (!ok) { $('said').textContent = 'Your browser blocked copying. Select the code and copy it yourself.'; return; }
+    }
+    $('copy').textContent = 'Copy code'; $('copy-link').textContent = 'Copy link'; $(button).textContent = 'Copied'; $('said').textContent = said;
+  }
+  $('copy').onclick = () => copy('copy', $('code').value, 'Now paste it in the Connect IQ app.');
+  $('copy-link').onclick = () => copy('copy-link', `${location.origin}${location.pathname}#${$('code').value}`, 'Now send the link to your friend.');
   $('code').onfocus = () => $('code').select();
   $('load').onsubmit = e => {
-    e.preventDefault(); const l = decode($('old').value);
-    $('load-said').textContent = l ? 'Loaded.' : 'That code isn\'t complete. Copy all 20 letters and numbers.';
+    e.preventDefault(); const l = decode($('old').value.split('#').pop());      // a pasted link works too
+    $('load-said').textContent = l ? 'This is that layout. Change anything you like.' : 'That code isn\'t complete. Copy all 20 letters and numbers.';
     if (l) { layout = l; show(); }
   };
-  const fromLink = decode(decodeURIComponent(location.hash.slice(1))); if (fromLink) layout = fromLink;
+  const open = () => { let l = null; try { l = decode(decodeURIComponent(location.hash.slice(1))); } catch {} if (l) layout = l; return l; };
+  open(); addEventListener('hashchange', () => { if (open()) show(); });
   addEventListener('resize', draw);
   weave.addEventListener('load', draw);
   fetch('../assets/watch/fonts.json').then(r => r.json()).then(m => { metrics = m; show(); }).catch(() => { $('hidden').textContent = 'The preview could not load. Check your connection and reload the page.'; });

@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#0b0b0a">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="stylesheet" href="../assets/site.css?v=3">
-<link rel="stylesheet" href="../assets/design.css?v=4">
+<link rel="stylesheet" href="../assets/design.css?v=5">
 </head>
 <body>
 <header class="bar"><a href="../" aria-label="MYPrayer home"><img src="../assets/icon.png" alt="" width="36" height="36"></a><nav aria-label="Site"><a href="../">Home</a><a href="../support/">Support</a></nav></header>
@@ -31,6 +31,11 @@
   <div class="tools">
     <h1>Design your layout</h1>
     <p class="lead">Drag the words on the watch, or use the buttons.</p>
+
+    <details id="have">
+      <summary>Have a code? See it here</summary>
+      <form id="load"><label class="field">Your code, or a friend's<input id="old" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"></label><button class="pill clear">Show it</button><p class="note" id="load-said" role="status"></p></form>
+    </details>
 
     <div class="chips" id="items" role="group" aria-label="Words to change"></div>
     <p class="note" id="hidden" role="status"></p>
@@ -62,7 +67,7 @@
 
     <section class="send" aria-labelledby="send-title">
       <h2 id="send-title">Send it to your watch</h2>
-      <div class="code"><input id="code" readonly aria-label="Your layout code"><button type="button" class="pill solid" id="copy">Copy code</button></div>
+      <div class="code"><input id="code" readonly aria-label="Your layout code"><button type="button" class="pill solid" id="copy">Copy code</button><button type="button" class="pill clear" id="copy-link">Copy link</button></div>
       <p class="note" id="said" role="status"></p>
       <ol>
         <li>In the Connect IQ app on your phone, open MYPrayer Face and choose Settings.</li>
@@ -70,16 +75,13 @@
         <li>Save. Your watch changes at the next sync.</li>
       </ol>
       <p class="note">Needs MYPrayer Face 1.1.1 or newer.</p>
+      <p class="note">Sharing with a friend? Send them the link. It opens this page with your layout, not your words.</p>
     </section>
 
-    <details>
-      <summary>Continue from a code</summary>
-      <form id="load"><label class="field">Layout code<input id="old" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"></label><button class="pill clear">Load it</button><p class="note" id="load-said" role="status"></p></form>
-    </details>
     <p class="note">Everything here stays in your browser. Nothing is sent to us.</p>
   </div>
 </main>
 <script src="../assets/face.js?v=4"></script>
-<script src="../assets/design.js?v=5"></script>
+<script src="../assets/design.js?v=6"></script>
 </body>
 </html>
