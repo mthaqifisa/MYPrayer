@@ -4,22 +4,23 @@
   const $ = id => document.getElementById(id), clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const ITEMS = ['Line 1', 'Line 2', 'Line 3', 'Hijri date', 'Battery days', '6 o\'clock lines'];
   const FAMILIES = [['text1', 'text2', 'small'], ['text2', 'small'], ['accent', 'small']], BASES = [101, 120, 138], MIDDLE = 93;
+  const TOP = 1, HIJRI = 2, DAYS = 4, SIX = 8, SECTIONS = [TOP, TOP, TOP, HIJRI, DAYS, SIX];     // auto-centre switches: lines 1 to 3 share one
   const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-  const fresh = () => ({ centre: false, size: Array(6).fill(0), x: Array(6).fill(0), y: Array(6).fill(0) });
+  const fresh = () => ({ centre: 0, size: Array(6).fill(0), x: Array(6).fill(0), y: Array(6).fill(0) });
   let layout = fresh(), item = 0, quiet = false, boxes = [], metrics = {};
 
   // ---- the code
   const check = v => v.slice(0, 19).reduce((sum, n, i) => sum + (i + 1) * n, 0) % 31;
   function encode(l) {
-    const v = [l.centre ? 11 : 10];
+    const v = [l.centre === 0 ? 10 : l.centre === 15 ? 11 : 16 + l.centre];     // A none, B all, G to Z some
     for (let i = 0; i < 6; i++) { const n = (l.size[i] + 2) * 4096 + (l.x[i] + 30) * 64 + l.y[i] + 30; v.push(n >> 10, n >> 5 & 31, n & 31); }
     v.push(check(v));
     return v.map(n => ALPHABET[n]).join('').replace(/(.{5})(?=.)/g, '$1-');
   }
   function decode(text) {
     const v = [...text.toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1')].map(ch => ALPHABET.indexOf(ch));
-    if (v.length !== 20 || v.includes(-1) || (v[0] !== 10 && v[0] !== 11) || check(v) !== v[19]) return null;
-    const l = fresh(); l.centre = v[0] === 11;
+    if (v.length !== 20 || v.includes(-1) || (v[0] !== 10 && v[0] !== 11 && v[0] < 16) || check(v) !== v[19]) return null;
+    const l = fresh(); l.centre = v[0] === 10 ? 0 : v[0] === 11 ? 15 : v[0] - 16;
     for (let i = 0; i < 6; i++) {
       const n = v[1 + i * 3] * 1024 + v[2 + i * 3] * 32 + v[3 + i * 3];
       l.size[i] = (n >> 12) - 2; l.x[i] = (n >> 6 & 63) - 30; l.y[i] = (n & 63) - 30;
@@ -60,7 +61,7 @@
   const lines = () => ['t0', 't1', 't2'].map(id => $(id).value);
   const fitting = (text, i) => FAMILIES[i].map(f => fontName(f, i)).find((n, k, all) => k === all.length - 1 || width(n, text) <= 220);
   function topShift() {
-    if (!layout.centre) return 0;
+    if (!(layout.centre & TOP)) return 0;
     let top = null, bottom = 0;
     lines().forEach((text, i) => { if (!text) return; bottom = BASES[i]; if (top === null) top = bottom - metrics[fitting(text, i)].base * .75; });
     return top === null ? 0 : Math.round(227 - MIDDLE - (top + bottom) / 2);
@@ -71,7 +72,7 @@
   }
   function block(c, texts, middle, gap, colour) {
     const n = fontName('info', 5); gap += layout.size[5] * 1.3;
-    if (layout.centre) middle = 227 + MIDDLE;
+    if (layout.centre & SIX) middle = 227 + MIDDLE;
     const y = middle + layout.y[5] - gap * (texts.length - 1) / 2;
     texts.forEach((t, k) => write(c, 5, n, t, 227 + layout.x[5], Math.round(y + k * gap) - metrics[n].height / 2, .5, colour));
   }
@@ -82,8 +83,8 @@
   function lit(c) {
     custom(c, 0, '#eedcbe'); custom(c, 1, '#c1b195'); custom(c, 2, '#e28528');
     const small = i => fontName('small', i), half = i => metrics[small(i)].height / 2;
-    write(c, 3, small(3), $('hijri').value, (layout.centre ? 351.5 : 313) + layout.x[3], 271 + layout.y[3] - half(3), layout.centre ? .5 : 0, '#d6c8ac');
-    write(c, 4, small(4), '7 Days', (layout.centre ? 227 - MIDDLE : 98) + layout.x[4], 226 + layout.y[4] - half(4), layout.centre ? .5 : 0, '#d6c8ac');
+    write(c, 3, small(3), $('hijri').value, (layout.centre & HIJRI ? 351.5 : 313) + layout.x[3], 271 + layout.y[3] - half(3), layout.centre & HIJRI ? .5 : 0, '#d6c8ac');
+    write(c, 4, small(4), '7 Days', (layout.centre & DAYS ? 227 - MIDDLE : 98) + layout.x[4], 226 + layout.y[4] - half(4), layout.centre & DAYS ? .5 : 0, '#d6c8ac');
     block(c, LINES, 360, 18, '#dee0e1');
   }
   function dim(c) {
@@ -111,7 +112,7 @@
     $('size').textContent = layout.size[item] ? `${signed(layout.size[item])} px` : 'Original';
     $('place').textContent = [away(layout.x[item], 'left', 'right'), away(layout.y[item], 'up', 'down')].filter(Boolean).join(', ') || 'Original';
     $('smaller').disabled = layout.size[item] <= -2; $('bigger').disabled = layout.size[item] >= 4;
-    $('centre').setAttribute('aria-pressed', layout.centre); $('quiet').setAttribute('aria-pressed', quiet);
+    $('centre').setAttribute('aria-pressed', !!(layout.centre & SECTIONS[item])); $('centre').textContent = item < 3 ? 'Auto-centre lines 1 to 3' : 'Auto-centre'; $('quiet').setAttribute('aria-pressed', quiet);
     $('hidden').textContent = quiet && ![0, 1, 5].includes(item) ? `${ITEMS[item]} doesn't show when your wrist is down.` : item < 3 && !lines()[item] ? 'This line is empty. Type some words under "Try your own words".' : '';
     const code = encode(layout); $('code').value = code; $('copy').textContent = 'Copy code';
     history.replaceState(null, '', code === encode(fresh()) ? location.pathname : '#' + code);
@@ -127,9 +128,17 @@
     b.onpointerdown = () => { stop(); timer = setTimeout(() => { timer = setInterval(() => move(dx, dy), 70); }, 400); };
     b.onpointerup = b.onpointerleave = b.onpointercancel = stop;
   }
-  $('centre').onclick = () => { layout.centre = !layout.centre; show(); };
+  // Centres the chosen section only, from its exact middle. Switching it off puts the words back where they were.
+  const before = {};
+  $('centre').onclick = () => {
+    const s = SECTIONS[item], on = !(layout.centre & s);
+    layout.centre ^= s;
+    if (on) before[s] = [[...layout.x], [...layout.y]];
+    SECTIONS.forEach((t, i) => { if (t === s && (on || before[s])) { layout.x[i] = on ? 0 : before[s][0][i]; layout.y[i] = on ? 0 : before[s][1][i]; } });
+    show();
+  };
   $('quiet').onclick = () => { quiet = !quiet; show(); };
-  $('reset-one').onclick = () => { layout.size[item] = layout.x[item] = layout.y[item] = 0; show(); };
+  $('reset-one').onclick = () => { layout.centre &= ~SECTIONS[item]; layout.size[item] = layout.x[item] = layout.y[item] = 0; show(); };
   $('reset-all').onclick = () => { layout = fresh(); show(); };
   ['t0', 't1', 't2', 'hijri'].forEach(id => { $(id).oninput = show; });
 
