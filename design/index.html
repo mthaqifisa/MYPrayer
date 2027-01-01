@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#0b0b0a">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="stylesheet" href="../assets/site.css?v=3">
-<link rel="stylesheet" href="../assets/design.css?v=5">
+<link rel="stylesheet" href="../assets/design.css?v=6">
 </head>
 <body>
 <header class="bar"><a href="../" aria-label="MYPrayer home"><img src="../assets/icon.png" alt="" width="36" height="36"></a><nav aria-label="Site"><a href="../">Home</a><a href="../support/">Support</a></nav></header>
@@ -52,6 +52,11 @@
       <button type="button" id="reset-all">Reset everything</button>
     </div>
 
+    <fieldset class="switches" id="switches">
+      <legend>Show or hide</legend>
+      <p class="note">The code can't carry these. Switch the same ones off in the settings on your phone.</p>
+    </fieldset>
+
     <details id="sample">
       <summary>Make it look like your watch</summary>
       <p>Only for this preview. The code carries sizes and positions, not these words. Your watch fills in the real ones, and lines 1 to 3 come from its settings.</p>
@@ -71,17 +76,18 @@
       <p class="note" id="said" role="status"></p>
       <ol>
         <li>In the Connect IQ app on your phone, open MYPrayer Face and choose Settings.</li>
+        <li id="flip" hidden>Under Show or hide, switch off: <strong id="flips"></strong>.</li>
         <li>Scroll to the bottom, to Advanced: layout code, and paste the code.</li>
         <li>Save. Your watch changes at the next sync.</li>
       </ol>
-      <p class="note">Needs MYPrayer Face 1.1.1 or newer.</p>
-      <p class="note">Sharing with a friend? Send them the link. It opens this page with your layout, not your words.</p>
+      <p class="note">Needs MYPrayer Face 1.1.1 or newer, or 1.1.2 to show or hide words.</p>
+      <p class="note">Sharing with a friend? Send them the link. It opens this page with your layout and what you hid, not your words.</p>
     </section>
 
     <p class="note">Everything here stays in your browser. Nothing is sent to us.</p>
   </div>
 </main>
 <script src="../assets/face.js?v=4"></script>
-<script src="../assets/design.js?v=6"></script>
+<script src="../assets/design.js?v=7"></script>
 </body>
 </html>

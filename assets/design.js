@@ -7,6 +7,11 @@
   const TOP = 1, HIJRI = 2, DAYS = 4, SIX = 8, SECTIONS = [TOP, TOP, TOP, HIJRI, DAYS, SIX];     // auto-centre switches: lines 1 to 3 share one
   const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   const fresh = () => ({ centre: 0, size: Array(6).fill(0), x: Array(6).fill(0), y: Array(6).fill(0) });
+  // What the phone settings can hide (FaceView.mc): name here, name in those settings, the wording it belongs to
+  const SHOW = [['Line 1', 'custom text 1', 0], ['Line 2', 'custom text 2', 1], ['Line 3', 'custom text 3', 2], ['Hijri date', 'Hijri date', 3],
+    ['Coordinates', 'coordinates', 5], ['District and local time', 'district and local time', 5], ['Next prayer', 'next prayer', 5], ['Qibla direction', 'qibla direction', 5]];
+  let off = 0;      // one bit for each hidden one. Not part of the code: the watch takes these from its settings. Links carry them after a ~
+  const shown = k => !(off >> k & 1);
   let layout = fresh(), item = 0, quiet = false, boxes = [], metrics = {};
 
   // ---- the code
@@ -58,7 +63,7 @@
     let at = left; c.imageSmoothingQuality = 'high';
     for (const [sx, sy, gw, gh, ox, oy, step] of glyphs(name, text)) { if (gw && gh) c.drawImage(art, sx * 3, sy * 3, gw * 3, gh * 3, at + ox, top + oy, gw, gh); at += step; }
   }
-  const lines = () => ['t0', 't1', 't2'].map(id => $(id).value);
+  const lines = () => ['t0', 't1', 't2'].map((id, i) => shown(i) ? $(id).value : '');
   const fitting = (text, i) => FAMILIES[i].map(f => fontName(f, i)).find((n, k, all) => k === all.length - 1 || width(n, text) <= 220);
   function topShift() {
     if (!(layout.centre & TOP)) return 0;
@@ -104,13 +109,13 @@
   function lit(c) {
     custom(c, 0, '#eedcbe'); custom(c, 1, '#c1b195'); custom(c, 2, '#e28528');
     const small = i => fontName('small', i), half = i => metrics[small(i)].height / 2;
-    write(c, 3, small(3), hijri, (layout.centre & HIJRI ? 351.5 : 313) + layout.x[3], 271 + layout.y[3] - half(3), layout.centre & HIJRI ? .5 : 0, '#d6c8ac');
+    if (shown(3)) write(c, 3, small(3), hijri, (layout.centre & HIJRI ? 351.5 : 313) + layout.x[3], 271 + layout.y[3] - half(3), layout.centre & HIJRI ? .5 : 0, '#d6c8ac');
     write(c, 4, small(4), left, (layout.centre & DAYS ? 227 - MIDDLE : 98) + layout.x[4], 226 + layout.y[4] - half(4), layout.centre & DAYS ? .5 : 0, '#d6c8ac');
-    block(c, LINES, 360, 18, '#dee0e1');
+    block(c, LINES.filter((_, k) => shown(4 + k)), 360, 18, '#dee0e1');
   }
   function dim(c) {
     custom(c, 0, '#776e5f'); custom(c, 1, '#5b5446');
-    block(c, LINES.slice(1, 3), 355.5, 19, '#787878');
+    block(c, LINES.filter((_, k) => (k === 1 || k === 2) && shown(4 + k)), 355.5, 19, '#787878');
     words(c, now.day, 313, 228.5, '500 22.2px Barlow', '#9b8c73', 'left', 'middle', '.5px'); words(c, now.date, 380, 228.5, '500 22.2px Barlow', '#9b8c73', 'center', 'middle', '.5px');
   }
   let queued = false;
@@ -135,12 +140,21 @@
     $('place').textContent = [away(layout.x[item], 'left', 'right'), away(layout.y[item], 'up', 'down')].filter(Boolean).join(', ') || 'Original';
     $('smaller').disabled = layout.size[item] <= -2; $('bigger').disabled = layout.size[item] >= 4;
     $('centre').setAttribute('aria-pressed', !!(layout.centre & SECTIONS[item])); $('centre').textContent = item < 3 ? 'Auto-centre lines 1 to 3' : 'Auto-centre'; $('quiet').setAttribute('aria-pressed', quiet);
-    $('hidden').textContent = quiet && ![0, 1, 5].includes(item) ? `${ITEMS[item]} doesn't show when your wrist is down.` : item < 3 && !lines()[item] ? 'This line is empty. Type some words under "Make it look like your watch".' : '';
+    const mine = SHOW.map((s, k) => [s[2], k]).filter(([i, k]) => i === item && (!quiet || k !== 4 && k !== 7)).map(([, k]) => k);      // coordinates and qibla are never on the dim screen
+    [...$('switches').querySelectorAll('input')].forEach((box, k) => { box.checked = shown(k); });
+    const flips = SHOW.filter((_, k) => !shown(k)).map(s => s[1]);
+    $('flip').hidden = !flips.length; $('flips').textContent = flips.join(', ');
+    $('hidden').textContent = mine.length && !mine.some(shown) ? `You've hidden ${item === 5 ? 'these lines' : 'this'}. Switch ${item === 5 ? 'them' : 'it'} back on under "Show or hide".` : quiet && ![0, 1, 5].includes(item) ? `${ITEMS[item]} doesn't show when your wrist is down.` : item < 3 && !lines()[item] ? 'This line is empty. Type some words under "Make it look like your watch".' : '';
     const code = encode(layout); $('code').value = code; $('copy').textContent = 'Copy code'; $('copy-link').textContent = 'Copy link'; $('said').textContent = '';
-    history.replaceState(null, '', code === encode(fresh()) ? location.pathname : '#' + code);
+    const tail = off ? '~' + off.toString(16) : '', plain = code === encode(fresh());
+    history.replaceState(null, '', plain && !off ? location.pathname : '#' + (plain ? '' : code) + tail);
     draw();
   }
   ITEMS.forEach((name, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.onclick = () => { item = i; show(); }; $('items').append(b); });
+  SHOW.forEach(([name], k) => {
+    const l = document.createElement('label'), box = document.createElement('input'); box.type = 'checkbox'; box.checked = true;
+    box.onchange = () => { off ^= 1 << k; if (box.checked) item = SHOW[k][2]; show(); }; l.append(box, name); $('switches').append(l);
+  });
   const grow = d => { layout.size[item] = clamp(layout.size[item] + d, -2, 4); show(); };
   const move = (dx, dy) => { layout.x[item] = clamp(layout.x[item] + dx, -30, 30); layout.y[item] = clamp(layout.y[item] + dy, -30, 30); show(); };
   $('smaller').onclick = () => grow(-1); $('bigger').onclick = () => grow(1);
@@ -161,7 +175,7 @@
   };
   $('quiet').onclick = () => { quiet = !quiet; show(); };
   $('reset-one').onclick = () => { layout.centre &= ~SECTIONS[item]; layout.size[item] = layout.x[item] = layout.y[item] = 0; show(); };
-  $('reset-all').onclick = () => { layout = fresh(); show(); };
+  $('reset-all').onclick = () => { layout = fresh(); off = 0; show(); };
   ['t0', 't1', 't2', 'date', 'month', 'hijri-date', 'hijri-month', 'town', 'prayer', 'battery'].forEach(id => { $(id).oninput = show; });
 
   // Drag the wording on the dial itself
@@ -184,15 +198,22 @@
     }
     $('copy').textContent = 'Copy code'; $('copy-link').textContent = 'Copy link'; $(button).textContent = 'Copied'; $('said').textContent = said;
   }
-  $('copy').onclick = () => copy('copy', $('code').value, 'Now paste it in the Connect IQ app.');
-  $('copy-link').onclick = () => copy('copy-link', `${location.origin}${location.pathname}#${$('code').value}`, 'Now send the link to your friend.');
+  $('copy').onclick = () => copy('copy', $('code').value, off ? 'Now paste it in the Connect IQ app, and switch off the words you hid.' : 'Now paste it in the Connect IQ app.');
+  $('copy-link').onclick = () => copy('copy-link', `${location.origin}${location.pathname}#${$('code').value}${off ? '~' + off.toString(16) : ''}`, 'Now send the link to your friend.');
   $('code').onfocus = () => $('code').select();
   $('load').onsubmit = e => {
-    e.preventDefault(); const l = decode($('old').value.split('#').pop());      // a pasted link works too
+    e.preventDefault(); const text = $('old').value, l = read(text.split('#').pop(), text.includes('#') || text.includes('~'));      // a pasted link works too; a bare code says nothing about what is hidden
     $('load-said').textContent = l ? 'This is that layout. Change anything you like.' : 'That code isn\'t complete. Copy all 20 letters and numbers.';
-    if (l) { layout = l; show(); }
+    if (l) show();
   };
-  const open = () => { let l = null; try { l = decode(decodeURIComponent(location.hash.slice(1))); } catch {} if (l) layout = l; return l; };
+  // "CODE", "CODE~hidden" or "~hidden" (the original layout)
+  function read(text, whole) {
+    const [code, bits = ''] = text.trim().split('~'), l = code ? decode(code) : bits ? fresh() : null;
+    if (!l || (bits && !/^[0-9a-f]{1,2}$/i.test(bits))) return null;
+    layout = l; if (whole) off = bits ? parseInt(bits, 16) : 0;
+    return l;
+  }
+  const open = () => { try { return read(decodeURIComponent(location.hash.slice(1)), true); } catch { return null; } };
   open(); addEventListener('hashchange', () => { if (open()) show(); });
   addEventListener('resize', draw);
   weave.addEventListener('load', draw);
